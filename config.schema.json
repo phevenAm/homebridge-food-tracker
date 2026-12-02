@@ -1,0 +1,45 @@
+{
+  "pluginAlias": "FoodTracker",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Tell Siri what food you opened and when it needs eating. At lunch and dinner it reminds you on the kitchen HomePod if someone's home, or on your phones if not. The list page is at http://admin.local:8587",
+  "footerDisplay": "The first start installs the HomePod voice tools in the background. This takes 5 to 15 minutes. Watch the log for 'Speaker ready'.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": { "title": "Name", "type": "string", "default": "Food Tracker", "required": true },
+      "lunchTime": { "title": "Lunch reminder time", "type": "string", "default": "12:00", "pattern": "^$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, like 12:00. Leave blank for no lunch reminder." },
+      "dinnerTime": { "title": "Dinner reminder time", "type": "string", "default": "17:00", "pattern": "^$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, like 17:00. Leave blank for no dinner reminder." },
+      "defaultEatByDays": { "title": "If you don't know the date, eat within (days)", "type": "integer", "default": 3, "minimum": 1 },
+      "defaultRemind": { "title": "If you don't say when to remind", "type": "string", "default": "the day before", "description": "Same words you'd say to Siri, like 'the day before', 'on the day' or '2 days before'." },
+      "speakerEnabled": { "title": "Speak on a HomePod when someone's home", "type": "boolean", "default": true },
+      "speakerName": { "title": "HomePod name", "type": "string", "default": "Kitchen", "description": "The name it has in AirPlay, usually its room name. Or its IP address." },
+      "speakerVolume": { "title": "Volume (0 to 100)", "type": "integer", "minimum": 0, "maximum": 100, "description": "Optional. Blank leaves the HomePod's volume as it is." },
+      "voice": { "title": "Voice", "type": "string", "default": "en_GB-cori-medium", "oneOf": [
+        { "title": "Cori (English, female)", "enum": ["en_GB-cori-medium"] },
+        { "title": "Jenny (English, female)", "enum": ["en_GB-jenny_dioco-medium"] },
+        { "title": "Alba (Scottish, female)", "enum": ["en_GB-alba-medium"] },
+        { "title": "Alan (English, male)", "enum": ["en_GB-alan-medium"] },
+        { "title": "Northern English male", "enum": ["en_GB-northern_english_male-medium"] }
+      ] },
+      "ntfyTopic": { "title": "ntfy topic", "type": "string", "placeholder": "food-sam-7k2p9x", "description": "For messages to phones when nobody's home. Make up a long, hard-to-guess name and subscribe to it in the free ntfy app on each phone." },
+      "ntfyServer": { "title": "ntfy server", "type": "string", "default": "https://ntfy.sh" },
+      "ntfyToken": { "title": "ntfy access token", "type": "string", "description": "Optional. Only if you use a private ntfy server." },
+      "ntfyClickUrl": { "title": "Open this link when the message is tapped", "type": "string", "placeholder": "http://admin.local:8587" },
+      "alsoNotifyWhenHome": { "title": "Also send to phones when someone's home", "type": "boolean", "default": false },
+      "homeSwitchName": { "title": "'Someone home' switch name", "type": "string", "default": "Someone home" },
+      "sensorName": { "title": "Reminder sensor name", "type": "string", "default": "Food reminder", "description": "Goes off when a reminder is sent to phones. Turn on its notifications in the Home app." },
+      "keepPastDays": { "title": "Keep food on the list after its date (days)", "type": "integer", "default": 3, "minimum": 1 },
+      "port": { "title": "Web page port", "type": "integer", "default": 8587 },
+      "apiKey": { "title": "Access key", "type": "string", "description": "Optional. If set, links need ?key=YOUR_KEY on the end." }
+    }
+  },
+  "layout": [
+    "name",
+    { "type": "fieldset", "title": "Reminders", "items": ["lunchTime", "dinnerTime", "defaultEatByDays", "defaultRemind", "keepPastDays"] },
+    { "type": "fieldset", "title": "Kitchen HomePod", "items": ["speakerEnabled", "speakerName", "speakerVolume", "voice"] },
+    { "type": "fieldset", "title": "Phones (when nobody's home)", "items": ["ntfyTopic", "ntfyServer", "ntfyToken", "ntfyClickUrl", "alsoNotifyWhenHome"] },
+    { "type": "fieldset", "title": "Home app", "expandable": true, "items": ["homeSwitchName", "sensorName"] },
+    { "type": "fieldset", "title": "Web page", "expandable": true, "items": ["port", "apiKey"] }
+  ]
+}

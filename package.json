@@ -1,0 +1,39 @@
+{
+  "name": "homebridge-food-tracker",
+  "displayName": "Food Tracker",
+  "version": "0.1.0",
+  "description": "Tell Siri what food you opened and when it needs eating. At lunch and dinner it reminds you on the kitchen HomePod, or on your phones if nobody's home.",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "phevenAm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phevenAm/homebridge-food-tracker.git"
+  },
+  "keywords": [
+    "homebridge-plugin",
+    "food",
+    "fridge",
+    "use by",
+    "homepod",
+    "siri",
+    "shortcuts"
+  ],
+  "files": [
+    "index.js",
+    "lib",
+    "public",
+    "config.schema.json",
+    "README.md",
+    "LICENSE",
+    "icon.png"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.15.0",
+    "homebridge": ">=1.6.0 || ^2.0.0-beta.0"
+  },
+  "icon": "https://raw.githubusercontent.com/phevenAm/homebridge-food-tracker/main/icon.png"
+}

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Food">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Food to eat up</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --muted: #6e6e73;
+    --line: rgba(60, 60, 67, 0.14);
+    --field: #f2f2f7;
+    --accent: #248a3d;
+    --accent-fill: rgba(52, 199, 89, 0.14);
+    --today: #c93400;
+    --today-fill: rgba(255, 149, 0, 0.16);
+    --past: #d70015;
+    --past-fill: rgba(255, 59, 48, 0.13);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --text: #f5f5f7;
+      --muted: #98989f;
+      --line: rgba(84, 84, 88, 0.6);
+      --field: #2c2c2e;
+      --accent: #30d158;
+      --accent-fill: rgba(48, 209, 88, 0.18);
+      --today: #ff9f0a;
+      --today-fill: rgba(255, 159, 10, 0.18);
+      --past: #ff453a;
+      --past-fill: rgba(255, 69, 58, 0.2);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px);
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin: 8px 4px 4px; }
+  .sub { color: var(--muted); margin: 0 4px 22px; font-size: 15px; }
+  h2 {
+    font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em;
+    color: var(--muted); margin: 26px 16px 7px;
+  }
+  h2.today { color: var(--today); }
+  h2.past { color: var(--past); }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 12px 12px 16px; min-height: 60px; position: relative;
+  }
+  .row + .row::before {
+    content: ""; position: absolute; top: 0; left: 16px; right: 0;
+    border-top: 0.5px solid var(--line);
+  }
+  .row .main { flex: 1; min-width: 0; }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 1px; }
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+    margin-left: 6px; vertical-align: 2px;
+  }
+  .pill.today { color: var(--today); background: var(--today-fill); }
+  .pill.past { color: var(--past); background: var(--past-fill); }
+  button {
+    font: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .eaten {
+    flex: none; font-size: 15px; font-weight: 600; color: var(--accent); background: var(--accent-fill);
+    padding: 8px 14px; border-radius: 99px;
+  }
+  .eaten:active, .btn:active { opacity: 0.6; }
+  .empty { padding: 28px 20px; text-align: center; color: var(--muted); }
+  .empty strong { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+  form .field { padding: 10px 16px; position: relative; }
+  form .field + .field::before {
+    content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--line);
+  }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  input {
+    width: 100%; font: inherit; color: var(--text); background: transparent; border: 0; padding: 2px 0;
+    outline: none;
+  }
+  input::placeholder { color: var(--muted); opacity: 0.55; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; }
+  .btn {
+    flex: 1; font-weight: 600; padding: 13px 16px; border-radius: 12px; background: var(--card); color: var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #000; } }
+  .btn[disabled] { opacity: 0.5; }
+  .reply { margin: 12px 4px 0; font-size: 15px; min-height: 1em; }
+  .reply.bad { color: var(--past); }
+  .status .row { min-height: 48px; padding-top: 10px; padding-bottom: 10px; }
+  .status .label { flex: 1; }
+  .status .value { color: var(--muted); text-align: right; font-size: 15px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--muted); }
+  .dot.ok { background: var(--accent); }
+  .dot.wait { background: var(--today); }
+  .dot.bad { background: var(--past); }
+  .foot { color: var(--muted); font-size: 13px; margin: 14px 16px 0; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Food to eat up</h1>
+  <p class="sub" id="sub">Loading…</p>
+
+  <div id="list"></div>
+
+  <h2>Add food</h2>
+  <form id="add" class="card" autocomplete="off">
+    <div class="field">
+      <label for="food">Food</label>
+      <input id="food" name="food" placeholder="Hummus" required enterkeyhint="next">
+    </div>
+    <div class="field">
+      <label for="eatBy">Eat by</label>
+      <input id="eatBy" name="eatBy" placeholder="Friday, 3 days, 12/12" enterkeyhint="next">
+    </div>
+    <div class="field">
+      <label for="remind">Remind</label>
+      <input id="remind" name="remind" placeholder="The day before" enterkeyhint="go">
+    </div>
+  </form>
+  <div class="actions"><button class="btn primary" form="add" type="submit" id="addBtn">Add</button></div>
+  <p class="reply" id="reply" role="status"></p>
+
+  <h2>Reminders</h2>
+  <div class="card status" id="status"></div>
+  <div class="actions">
+    <button class="btn" id="test" type="button">Test speaker</button>
+    <button class="btn" id="now" type="button">Remind now</button>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+(() => {
+  const key = new URLSearchParams(location.search).get('key');
+  const withKey = path => key ? `${path}${path.includes('?') ? '&' : '?'}key=${encodeURIComponent(key)}` : path;
+  const $ = id => document.getElementById(id);
+
+  async function api(path, options = {}) {
+    const res = await fetch(withKey(path), {
+      ...options,
+      headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && !data.message) data.message = data.error || `Error ${res.status}`;
+    return { ok: res.ok, ...data };
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function groupOf(item) {
+    if (item.daysLeft < 0) return { key: 'past', title: 'Past its date' };
+    if (item.daysLeft === 0) return { key: 'today', title: 'Eat today' };
+    if (item.daysLeft === 1) return { key: 'tomorrow', title: 'Eat by tomorrow' };
+    if (item.daysLeft < 7) return { key: 'week', title: 'This week' };
+    return { key: 'later', title: 'Later' };
+  }
+
+  function renderList(items) {
+    const list = $('list');
+    list.replaceChildren();
+    if (!items.length) {
+      const card = el('div', 'card');
+      const empty = el('div', 'empty');
+      empty.append(el('strong', '', 'Nothing open'));
+      empty.append('Add something below, or tell Siri “Opened food”.');
+      card.append(empty);
+      list.append(card);
+      return;
+    }
+    const order = ['past', 'today', 'tomorrow', 'week', 'later'];
+    const groups = new Map();
+    for (const item of items) {
+      const g = groupOf(item);
+      if (!groups.has(g.key)) groups.set(g.key, { ...g, items: [] });
+      groups.get(g.key).items.push(item);
+    }
+    for (const k of order) {
+      const g = groups.get(k);
+      if (!g) continue;
+      list.append(el('h2', k === 'past' || k === 'today' ? k : '', g.title));
+      const card = el('div', 'card');
+      for (const item of g.items) {
+        const row = el('div', 'row');
+        const main = el('div', 'main');
+        const name = el('div', 'name', item.name);
+        main.append(name);
+        let when = item.daysLeft === 0 ? 'Eat today' : `Eat by ${item.eatByLabel}`;
+        if (item.daysLeft < 0) when = `Date was ${item.eatByLabel}`;
+        main.append(el('div', 'meta', when));
+        const reminder = item.nextReminderLabel ? `Reminder ${item.nextReminderLabel}` : item.remindFrom ? 'Reminders done' : 'No reminders';
+        main.append(el('div', 'meta', reminder));
+        const btn = el('button', 'eaten', item.daysLeft < 0 ? 'Remove' : 'Eaten');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Eaten: ${item.name}`);
+        btn.onclick = async () => {
+          btn.disabled = true;
+          const r = await api(`/api/food/${item.id}`, { method: 'DELETE' });
+          say(r.message, !r.ok);
+          load();
+        };
+        row.append(main, btn);
+        card.append(row);
+      }
+      list.append(card);
+    }
+  }
+
+  function statusRow(label, value, dot) {
+    const row = el('div', 'row');
+    row.append(el('div', 'label', label));
+    const v = el('div', 'value');
+    if (dot) v.append(el('span', `dot ${dot}`));
+    v.append(value);
+    row.append(v);
+    return row;
+  }
+
+  function renderStatus(s) {
+    const box = $('status');
+    box.replaceChildren();
+    const meals = s.meals.map(m => m.label).join(' and ') || 'Off';
+    box.append(statusRow('Meal reminders', meals));
+    box.append(statusRow('Someone home', s.someoneHome ? 'Yes' : 'No', s.someoneHome ? 'ok' : ''));
+    const sp = s.speaker;
+    const spText = {
+      ready: 'Ready', 'setting-up': 'Setting up…', starting: 'Starting…', off: 'Off', problem: 'Problem',
+    }[sp.status] || sp.status;
+    const spDot = { ready: 'ok', 'setting-up': 'wait', starting: 'wait', problem: 'bad' }[sp.status] || '';
+    box.append(statusRow(`HomePod: ${sp.name}`, spText, spDot));
+    box.append(statusRow('When nobody’s home', s.phones === 'ntfy' ? 'ntfy message' : 'Home notification'));
+    $('foot').textContent = sp.status === 'problem' ? sp.detail : sp.status === 'setting-up' ? 'The HomePod voice is installing. This takes 5 to 15 minutes, once.' : '';
+    $('test').textContent = sp.status === 'problem' ? 'Retry speaker' : 'Test speaker';
+    $('test').disabled = !['ready', 'problem'].includes(sp.status);
+  }
+
+  function say(text, bad) {
+    const r = $('reply');
+    r.textContent = text || '';
+    r.className = bad ? 'reply bad' : 'reply';
+  }
+
+  async function load() {
+    try {
+      const [food, status] = await Promise.all([api('/api/food'), api('/api/status')]);
+      renderList(food.items || []);
+      renderStatus(status);
+      const items = food.items || [];
+      const n = items.length;
+      const today = items.filter(i => i.daysLeft === 0).length;
+      const past = items.filter(i => i.daysLeft < 0).length;
+      const bits = [`${n} open ${n === 1 ? 'thing' : 'things'}`];
+      if (today) bits.push(`${today} to eat today`);
+      if (past) bits.push(`${past} past ${past === 1 ? 'its' : 'their'} date`);
+      $('sub').textContent = n === 0 ? 'The list is clear.' : bits.join(' · ');
+    } catch {
+      $('sub').textContent = 'Can’t reach the Pi. Are you on home Wi-Fi?';
+    }
+  }
+
+  $('add').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('addBtn');
+    btn.disabled = true;
+    const body = { food: $('food').value, eatBy: $('eatBy').value, remind: $('remind').value };
+    const r = await api('/api/food', { method: 'POST', body: JSON.stringify(body) });
+    say(r.message, !r.ok);
+    btn.disabled = false;
+    if (r.ok) {
+      $('add').reset();
+      load();
+    }
+  });
+
+  $('test').onclick = async () => {
+    say('Speaking…');
+    const r = await api('/api/test-speaker', { method: 'POST' });
+    say(r.message, !r.ok);
+  };
+  $('now').onclick = async () => {
+    const r = await api('/api/remind-now', { method: 'POST' });
+    say(r.message, !r.ok);
+  };
+
+  load();
+  setInterval(load, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
